@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>اختبار اللهجة الفلاحي 🌾</title>
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXX');
+  </script>
+
+  <style>
+    body {font-family: Arial; background:#0f172a; color:#fff; margin:0; text-align:center;}
+    .container {max-width:600px; margin:auto; padding:20px;}
+    .card {background:#1e293b; padding:20px; border-radius:15px;}
+    button {display:block; width:100%; margin:10px 0; padding:10px; border:none; border-radius:10px; cursor:pointer;}
+    .progress {height:10px; background:#334155; border-radius:10px; margin-bottom:15px;}
+    .bar {height:100%; background:#22c55e; width:0%; border-radius:10px;}
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <h2>اختبار: أنت فلاحي ولا قاهري؟ 😏</h2>
+
+  <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <div class="card" id="quiz"></div>
+</div>
+
+<script>
+const quizData = /* انسخ الداتا هنا */ ;
+
+let current = 0;
+let score = 0;
+
+function loadQ(){
+  const q = quizData[current];
+  document.getElementById("bar").style.width = ((current/quizData.length)*100)+"%";
+
+  let html = `<h3>${q.q}</h3>`;
+  q.options.forEach((opt,i)=>{
+    if(opt !== "---"){
+      html += `<button onclick="answer(${i})">${opt}</button>`;
+    }
+  });
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function answer(i){
+  const q = quizData[current];
+
+  gtag('event','answer_question',{question:current});
+
+  if(i === q.correct){
+    score += q.weight;
+  }
+
+  current++;
+  if(current < quizData.length){
+    loadQ();
+  }else{
+    finish();
+  }
+}
+
+function finish(){
+  gtag('event','finish_quiz',{score:score});
+
+  let percent = Math.round((score/(quizData.length*2))*100);
+
+  let result = percent > 70 ? "فلاحي صميم 🌾🔥" :
+               percent > 40 ? "نص نص 😄" :
+               "قاهري متدلع 😂";
+
+  document.getElementById("quiz").innerHTML = `
+    <h2>${result}</h2>
+    <p>نسبتك: ${percent}%</p>
+    <button onclick="location.reload()">اعمل الاختبار تاني</button>
+  `;
+}
+
+gtag('event','start_quiz');
+loadQ();
+</script>
+</body>
+</html>
